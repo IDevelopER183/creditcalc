@@ -1,0 +1,77 @@
+# write your code here
+from math import ceil, log, pow, floor
+import argparse, sys
+
+def number_of_months(principal,payment,interest_of_loan):
+    number_of_payments = ceil(log(payment / (payment - interest_of_loan * principal), 1 + interest_of_loan))
+    num_of_months = number_of_payments % 12
+    num_of_years = number_of_payments // 12
+    if num_of_years == 0:
+        word_month = 'month' if number_of_payments == 1 else 'months'
+        text_time = f'It will take {number_of_payments} {word_month} to repay this loan!'
+    elif num_of_months == 0:
+        word_years = 'year' if num_of_years == 1 else 'years'
+        text_time = f'It will take {num_of_years} {word_years} to repay this loan!'
+
+    else:
+        word_year = 'year' if num_of_years == 1 else 'years'
+        word_month = 'month' if num_of_months == 1 else 'months'
+        text_time = f'It will take {num_of_years} {word_year} and {num_of_months} {word_month} to repay this loan!'
+    overpayment = number_of_payments * payment - principal
+    return f'{text_time}\nOverpayment = {round(overpayment)}'
+
+def months_to_repay(loan_principal,periods,interest_of_loan):
+    annuity_payment = ceil(loan_principal * interest_of_loan * pow(1 + interest_of_loan, periods) / (pow(1 + interest_of_loan, periods) - 1))
+    return (f'Your annuity payment = {annuity_payment}!\n'
+            f'Overpayment = {int(annuity_payment * periods - loan_principal)}')
+
+def loan_principal(payment,interest_of_loan,periods):
+    loan_principal_ = floor(payment / (interest_of_loan * pow(1 + interest_of_loan, periods) / (pow(1 + interest_of_loan, periods) - 1)))
+    return (f'Your loan principal = {loan_principal_}!\n'
+            f'Overpayment = {floor(payment * periods - loan_principal_)}')
+
+def diff_payment(principal,interest_of_loan,periods):
+    total_diff = 0
+    for diff_month in range(1, periods + 1):
+        diff = ceil(principal / periods + interest_of_loan * (principal - principal * (diff_month - 1) / periods))
+        total_diff += diff
+        print(f'Month {diff_month}: payment is {diff}')
+    print(f'\nOverpayment = {int(total_diff - principal)}')
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--payment', type=float)
+    parser.add_argument('--principal', type=float)
+    parser.add_argument('--periods', type=int)
+    parser.add_argument('--interest', type=float)
+    parser.add_argument('--type')
+    args = parser.parse_args()
+    if args.interest is not None:
+        interest_of_loan = args.interest * 0.01 / 12
+    else:
+        interest_of_loan = None
+    arguments = [args.payment, args.principal, args.periods, args.interest, args.type]
+    if (
+            sum(arg is not None for arg in arguments) < 4
+            or args.interest is None
+            or (args.payment is not None and args.payment <= 0)
+            or (args.principal is not None and args.principal <= 0)
+            or (args.periods is not None and args.periods <= 0)
+            or (args.interest is not None and args.interest <= 0)
+            or args.type not in ('annuity', 'diff')
+            or (args.type == 'diff' and args.payment is not None)
+    ):
+        print("Incorrect parameters.")
+        sys.exit()
+    if args.type == 'diff':
+        diff_payment(args.principal,interest_of_loan,args.periods)
+    else:
+        if args.principal is None:
+            print(loan_principal(args.payment,interest_of_loan,args.periods))
+        elif args.periods is None:
+            print(number_of_months(args.principal,args.payment,interest_of_loan))
+
+        else:
+            print(months_to_repay(args.principal,args.periods,interest_of_loan))
+if __name__ == '__main__':
+    main()
